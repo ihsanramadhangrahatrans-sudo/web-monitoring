@@ -13,11 +13,11 @@ const SPV_ORDER = [
 const TYPE_ORDER = ['CDD', 'CDD Jumbo', 'Tronton WB', 'Tronton WB - Rack'];
 const ENTITAS_ORDER = ['GRAHA', 'GAMA'];
 const DASH_SLOTS = [
-  { title: 'Pool Bandung', aliases: ['pool bandung', 'pool bdg'], head: 'bg-emerald-50 border-emerald-200 text-emerald-900', dot: 'bg-emerald-500' },
-  { title: 'Pool Delta', aliases: ['pool delta'], head: 'bg-blue-50 border-blue-200 text-blue-900', dot: 'bg-blue-500' },
-  { title: 'Tenjolaya', aliases: ['tenjolaya'], head: 'bg-rose-50 border-rose-200 text-rose-900', dot: 'bg-rose-500' },
-  { title: 'Cirebon', aliases: ['cirebon'], head: 'bg-amber-50 border-amber-200 text-amber-900', dot: 'bg-amber-500' },
-  { title: 'Tasikmalaya', aliases: ['tasikmalaya'], head: 'bg-stone-100 border-stone-300 text-stone-900', dot: 'bg-stone-500' },
+  { title: 'Pool Bandung', aliases: ['pool bandung', 'pool bdg'], head: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
+  { title: 'Pool Delta', aliases: ['pool delta'], head: 'bg-blue-50 border-blue-200 text-blue-900' },
+  { title: 'Tenjolaya', aliases: ['tenjolaya'], head: 'bg-rose-50 border-rose-200 text-rose-900' },
+  { title: 'Cirebon', aliases: ['cirebon'], head: 'bg-amber-50 border-amber-200 text-amber-900' },
+  { title: 'Tasikmalaya', aliases: ['tasikmalaya'], head: 'bg-stone-100 border-stone-300 text-stone-900' },
 ];
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -59,7 +59,7 @@ function getEhk(monthName, now = new Date()) {
   const totalDays = new Date(year, mIdx + 1, 0).getDate();
   const isCurrent = year === now.getFullYear() && mIdx === now.getMonth();
   const ehk = isCurrent ? Math.max(1, now.getDate() - 1) : totalDays;
-  return { monthName: MONTHS[mIdx], ehk, totalDays, multiplier: ehk > 0 ? totalDays / ehk : 1, mode: isCurrent ? 'H-1 bulan berjalan' : 'Hari penuh bulan' };
+  return { monthName: MONTHS[mIdx], ehk, totalDays, multiplier: ehk > 0 ? totalDays / ehk : 1 };
 }
 
 function groupWithSubtotal(rows, keyFn, sumFn, labelFn) {
@@ -102,12 +102,11 @@ function ActivityBadge({ value }) {
   return <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap ${cls}`}>{value || '-'}</span>;
 }
 
-function StatCard({ label, value, sub, accent, danger = false }) {
+function StatCard({ label, value, accent, danger = false }) {
   return (
     <div className={`rounded-xl border p-4 shadow-xs ${danger ? 'bg-red-50/70 border-red-200' : 'bg-white border-slate-200'}`}>
       <div className="text-xs sm:text-sm font-medium text-slate-500">{label}</div>
       <div className={`text-xl sm:text-2xl font-bold mt-1 tabular-nums ${accent}`}>{value}</div>
-      <div className="text-xs text-slate-400 mt-1">{sub}</div>
     </div>
   );
 }
@@ -208,7 +207,7 @@ function FilterTh({ label, value = [], onChange, options = [], align = 'left', i
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-700">
-              Filter {label} {selected.length > 0 ? `(${selected.length})` : ''}
+              {label} {selected.length > 0 ? `(${selected.length})` : ''}
             </span>
             {selected.length > 0 && (
               <button
@@ -238,7 +237,7 @@ function FilterTh({ label, value = [], onChange, options = [], align = 'left', i
                 onClose();
               }
             }}
-            placeholder={`Cari ${label.toLowerCase()} (Enter = pilih semua)...`}
+            placeholder={`Cari ${label.toLowerCase()} (Enter = semua)...`}
             className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/40 mb-2"
           />
 
@@ -248,7 +247,7 @@ function FilterTh({ label, value = [], onChange, options = [], align = 'left', i
               onClick={selectAllMatches}
               className="mb-2 w-full text-left px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer flex items-center justify-between"
             >
-              <span>Pilih semua "{trimmed}"</span>
+              <span>Pilih "{trimmed}"</span>
               <span className="px-1.5 py-0.5 rounded bg-white/20 text-[11px] tabular-nums">{filtered.length}</span>
             </button>
           )}
@@ -264,11 +263,11 @@ function FilterTh({ label, value = [], onChange, options = [], align = 'left', i
               }`}
             >
               <input type="checkbox" checked={selected.length === 0} readOnly className="w-4 h-4 accent-teal-600" />
-              <span>Semua ({label})</span>
+              <span>Semua</span>
             </label>
 
             {filtered.length === 0 ? (
-              <div className="px-2.5 py-3 text-xs sm:text-sm text-slate-400">Tidak ada yang cocok</div>
+              <div className="px-2.5 py-3 text-xs sm:text-sm text-slate-400">Kosong</div>
             ) : (
               filtered.map((opt) => {
                 const checked = selectedSet.has(String(opt).trim().toLowerCase());
@@ -297,7 +296,7 @@ function FilterTh({ label, value = [], onChange, options = [], align = 'left', i
               onClick={onClose}
               className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer"
             >
-              Selesai
+              OK
             </button>
           </div>
         </div>
@@ -323,7 +322,7 @@ function GroupedTable({ headers, groups, renderRow, totalLabel, totalValue, span
         <tbody>
           {groups.length === 0 ? (
             <tr>
-              <td colSpan={headers.length} className="px-3.5 py-4 text-center text-slate-400">Tidak ada data</td>
+              <td colSpan={headers.length} className="px-3.5 py-4 text-center text-slate-400">-</td>
             </tr>
           ) : (
             groups.map((g, gIdx) => (
@@ -459,8 +458,7 @@ export default function App() {
     setError('');
     try {
       const sep = API_URL.includes('?') ? '&' : '?';
-      const url = `${API_URL}${sep}dataset=all${bypassCache ? '&nocache=1' : ''}`;
-      const res = await fetch(url);
+      const res = await fetch(`${API_URL}${sep}dataset=all${bypassCache ? '&nocache=1' : ''}`);
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Gagal memuat data');
       setData({
@@ -495,7 +493,6 @@ export default function App() {
   const cmpEnt = useMemo(() => byOrder(orders.entitas || ENTITAS_ORDER), [orders.entitas]);
   const cmpMonth = useMemo(() => byOrder(MONTHS), []);
 
-  // Tracker Unit
   const matchT = useCallback((r, k, sel) => {
     if (!sel || sel.length === 0) return true;
     return matchesMulti(k === 'duration' ? getDurationBucket(r) : r[k], sel);
@@ -534,7 +531,6 @@ export default function App() {
 
   const tFilterCount = Object.values(tFilters).filter((v) => v.length > 0).length + (search.trim() ? 1 : 0);
 
-  // GP rows dengan rumus EHK otomatis per bulan
   const gpComputed = useMemo(() => {
     const now = new Date();
     return gpRecords.map((r) => {
@@ -542,7 +538,7 @@ export default function App() {
       const gpForecast = (Number(r.gpMtd) || 0) * spec.multiplier;
       const target = Number(r.target) || 0;
       const persentase = target > 0 ? (gpForecast / target) * 100 : 0;
-      return { ...r, gpForecast, persentase, ehkSpec: spec };
+      return { ...r, gpForecast, persentase };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gpRecords, tick]);
@@ -560,7 +556,6 @@ export default function App() {
 
   const dashEhk = useMemo(() => getEhk(gpMonth, new Date()), [gpMonth, tick]);
 
-  // Dashboard GP
   const gpBoards = useMemo(() => {
     const spvs = Array.from(new Set([...SPV_ORDER, ...gpRecords.map((r) => r.spv).filter((v) => v && v !== '-')]));
     const mLow = String(dashEhk.monthName || '').toLowerCase();
@@ -601,7 +596,6 @@ export default function App() {
     return { all: makeBoard('ALL'), graha: makeBoard('GRAHA'), gama: makeBoard('GAMA') };
   }, [gpRecords, dashEhk]);
 
-  // Unit GP
   const matchG = useCallback((r, k, sel) => {
     if (!sel || sel.length === 0) return true;
     const val = k === 'target'
@@ -611,7 +605,7 @@ export default function App() {
       : k === 'jumlahDo'
       ? fmtNum(r.jumlahDo)
       : k === 'persentase'
-      ? (Number(r.persentase) || 0 >= 100 ? '>=100%' : '<100%')
+      ? ((Number(r.persentase) || 0) >= 100 ? '>=100%' : '<100%')
       : r[k];
     return matchesMulti(val, sel);
   }, []);
@@ -667,12 +661,10 @@ export default function App() {
     };
   }, [gpFiltered]);
 
-  // Dashboard Unit
   const dash = useMemo(() => {
     const slotDefs = (orders.dashSlots || DASH_SLOTS).map((s, i) => ({
       ...s,
       head: DASH_SLOTS[i]?.head || 'bg-slate-100 border-slate-200 text-slate-900',
-      dot: DASH_SLOTS[i]?.dot || 'bg-slate-500',
     }));
 
     const typeTotal = new Map();
@@ -771,7 +763,7 @@ export default function App() {
             .sort((a, b) => cmpSpv(a.spv, b.spv) || cmpType(a.typeSplit, b.typeSplit))
             .map((o) => `• ${o.spv}: ${o.count} Unit (${o.typeSplit} - ${o.posisi})`)
             .join('\n')
-        : '• Nihil (Semua unit terisi driver)',
+        : '• Nihil',
       '',
       'Detail lengkap per supervisor dan lokasi terlampir pada gambar. Terima kasih.',
     ].join('\n');
@@ -785,17 +777,13 @@ export default function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const isGp = tab === 'dashboard-gp' || tab === 'unit-gp';
   const serverTime = data?.serverTime || '-';
   const title = NAV.find((n) => n.id === tab)?.label || 'Dashboard Unit';
 
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-slate-100 text-slate-800 text-sm sm:text-[15px]">
       <header className="lg:hidden flex items-center justify-between bg-[#0f292e] text-white px-4 py-3 sticky top-0 z-30 shadow">
-        <div>
-          <div className="font-bold text-base leading-tight">Monitoring Unit</div>
-          <div className="text-xs text-teal-300">Branch Bandung</div>
-        </div>
+        <div className="font-bold text-base">Monitoring Unit</div>
         <div className="flex items-center gap-2">
           {tab === 'dashboard-unit' && (
             <button onClick={copyWa} className="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 cursor-pointer font-medium">
@@ -810,13 +798,7 @@ export default function App() {
 
       <aside className={`${navOpen ? 'flex' : 'hidden'} lg:flex w-full lg:w-64 bg-[#0f292e] text-slate-100 p-5 flex-col justify-between shrink-0 lg:sticky lg:top-0 lg:h-screen`}>
         <div>
-          <div className="hidden lg:flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center font-bold text-base text-teal-300">MB</div>
-            <div>
-              <div className="text-base font-bold tracking-tight">Monitoring Unit</div>
-              <div className="text-xs text-teal-300">Branch Bandung • Live Sheets</div>
-            </div>
-          </div>
+          <div className="hidden lg:block font-bold text-base mb-6">Monitoring Unit</div>
           <nav className="space-y-1.5">
             {NAV.map((item) => (
               <button
@@ -841,7 +823,7 @@ export default function App() {
             <div className="text-white text-sm font-semibold mt-0.5">{serverTime}</div>
           </div>
           <button onClick={handleRefresh} className="w-full text-center text-xs sm:text-sm px-3 py-2 rounded-lg bg-teal-800 hover:bg-teal-700 text-white font-medium cursor-pointer">
-            {loading ? 'Memuat Data...' : 'Refresh Data'}
+            {loading ? 'Memuat...' : 'Refresh Data'}
           </button>
         </div>
       </aside>
@@ -849,23 +831,12 @@ export default function App() {
       <main className="flex-1 min-w-0 p-4 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl sm:text-[26px] font-bold text-slate-900">{title}</h1>
-              <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                {isGp ? 'Database GP' : 'Database Unit • Branch Bandung'}
-              </span>
-            </div>
+            <h1 className="text-2xl sm:text-[26px] font-bold text-slate-900">{title}</h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Server Time (S4): <span className="font-semibold text-slate-700">{serverTime}</span>
-              {tab === 'tracker-unit' && (
-                <span className="ml-2 text-slate-600">• Menampilkan <strong className="text-slate-900">{trackerRows.length}</strong> dari {records.length} unit</span>
-              )}
-              {tab === 'unit-gp' && (
-                <span className="ml-2 text-slate-600">• Menampilkan <strong className="text-slate-900">{gpFiltered.length}</strong> dari {gpRecords.length} baris</span>
-              )}
-              {tab === 'dashboard-gp' && (
-                <span className="ml-2 text-slate-600">• Bulan <strong className="text-slate-900">{dashEhk.monthName}</strong> (EHK {dashEhk.ehk} of {dashEhk.totalDays})</span>
-              )}
+              Server Time (S4): <strong className="text-slate-700">{serverTime}</strong>
+              {tab === 'tracker-unit' && <span className="ml-2">• {trackerRows.length} / {records.length} unit</span>}
+              {tab === 'unit-gp' && <span className="ml-2">• {gpFiltered.length} / {gpRecords.length} baris</span>}
+              {tab === 'dashboard-gp' && <span className="ml-2">• {dashEhk.monthName} (EHK {dashEhk.ehk}/{dashEhk.totalDays})</span>}
             </p>
           </div>
 
@@ -879,7 +850,7 @@ export default function App() {
                 }}
                 className="px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-300 text-xs sm:text-sm font-medium text-amber-900 hover:bg-amber-100 cursor-pointer"
               >
-                Reset Filter ({tFilterCount})
+                Reset ({tFilterCount})
               </button>
             )}
             {tab === 'unit-gp' && gFilterCount > 0 && (
@@ -890,7 +861,7 @@ export default function App() {
                 }}
                 className="px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-300 text-xs sm:text-sm font-medium text-amber-900 hover:bg-amber-100 cursor-pointer"
               >
-                Reset Filter ({gFilterCount})
+                Reset ({gFilterCount})
               </button>
             )}
             <button onClick={handleRefresh} className="px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
@@ -898,21 +869,21 @@ export default function App() {
             </button>
             {tab === 'dashboard-unit' && (
               <button onClick={copyWa} className="hidden lg:inline-flex px-3.5 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium hover:bg-teal-800 cursor-pointer">
-                {copied ? 'Caption Tersalin!' : 'Copy WA Caption'}
+                {copied ? 'Tersalin!' : 'Copy WA Caption'}
               </button>
             )}
           </div>
         </div>
 
-        {error && <div className="p-3.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm">Error: {error}</div>}
+        {error && <div className="p-3.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm">{error}</div>}
 
         {tab === 'dashboard-unit' && (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <StatCard label="Total Armada" value={dash.totalArmada} sub="Branch Bandung" accent="text-slate-900" />
-              <StatCard label="Entitas GRAHA" value={dash.totalGraha} sub="Unit GRAHA" accent="text-[#0B3D91]" />
-              <StatCard label="Entitas GAMA" value={dash.totalGama} sub="Unit GAMA" accent="text-[#C65911]" />
-              <StatCard label="Unit No Driver" value={dash.totalNoDriver} sub={dash.totalNoDriver > 0 ? 'Perlu tindak lanjut' : 'Semua terisi'} accent={dash.totalNoDriver > 0 ? 'text-red-700' : 'text-emerald-700'} danger={dash.totalNoDriver > 0} />
+              <StatCard label="Total Armada" value={dash.totalArmada} accent="text-slate-900" />
+              <StatCard label="GRAHA" value={dash.totalGraha} accent="text-[#0B3D91]" />
+              <StatCard label="GAMA" value={dash.totalGama} accent="text-[#C65911]" />
+              <StatCard label="Unit No Driver" value={dash.totalNoDriver} accent={dash.totalNoDriver > 0 ? 'text-red-700' : 'text-emerald-700'} danger={dash.totalNoDriver > 0} />
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
@@ -920,7 +891,7 @@ export default function App() {
                 <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
                   <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
                     <h2 className="text-sm sm:text-base font-bold text-slate-900">1. Rekap Tipe Unit & Entitas</h2>
-                    <span className="text-xs sm:text-sm font-semibold text-slate-500">{dash.totalArmada} Unit</span>
+                    <span className="text-xs sm:text-sm font-semibold text-slate-500">{dash.totalArmada}</span>
                   </div>
                   <GroupedTable
                     headers={['Type Unit', 'Entitas', 'Total']}
@@ -941,7 +912,7 @@ export default function App() {
                 <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
                   <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
                     <h2 className="text-sm sm:text-base font-bold text-slate-900">2. Rekap Supervisor, Tipe & Entitas</h2>
-                    <span className="text-xs sm:text-sm font-semibold text-slate-500">{dash.totalArmada} Unit</span>
+                    <span className="text-xs sm:text-sm font-semibold text-slate-500">{dash.totalArmada}</span>
                   </div>
                   <GroupedTable
                     headers={['Supervisor', 'Type Unit', 'Entitas', 'Total']}
@@ -963,7 +934,7 @@ export default function App() {
                 <div className="bg-white rounded-xl border border-red-200 shadow-xs overflow-hidden">
                   <div className="px-4 py-3 border-b border-red-100 bg-red-50/60 flex items-center justify-between">
                     <h2 className="text-sm sm:text-base font-bold text-red-800">3. Rekap Unit No Driver</h2>
-                    <span className="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">{dash.totalNoDriver} Unit</span>
+                    <span className="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">{dash.totalNoDriver}</span>
                   </div>
                   <GroupedTable
                     headers={['Supervisor', 'Type Unit', 'Entitas', 'Location', 'Unit']}
@@ -985,44 +956,34 @@ export default function App() {
                 </div>
               </section>
 
-              <section className="xl:col-span-7 space-y-4 min-w-0">
-                <div className="bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-xs">
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900">Distribusi Unit per Lokasi Prioritas</h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Pool Bandung, Pool Delta, Tenjolaya, Cirebon & Tasikmalaya</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-                  {[0, 1].map((col) => (
-                    <div key={col} className="space-y-4 min-w-0">
-                      {dash.slots.filter((_, i) => i % 2 === col).map((slot) => (
-                        <div key={slot.title} className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden min-w-0">
-                          <div className={`px-4 py-2.5 border-b flex items-center justify-between ${slot.head}`}>
-                            <div className="flex items-center gap-2 font-bold text-sm sm:text-base">
-                              <span className={`w-2.5 h-2.5 rounded-full ${slot.dot}`} />
-                              <span>{slot.title}</span>
-                            </div>
-                            <span className="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full bg-white/80 text-slate-800 border border-black/10">{slot.total} Unit</span>
-                          </div>
-                          <GroupedTable
-                            headers={['Supervisor', 'Type Unit', 'Entitas', 'Total']}
-                            groups={slot.groups}
-                            span={3}
-                            totalLabel={`TOTAL ${slot.title.toUpperCase()}`}
-                            totalValue={slot.total}
-                            renderRow={(item, i) => (
-                              <>
-                                <td className="px-3.5 py-2 font-medium text-slate-800 whitespace-nowrap">{i === 0 ? item.spv : ''}</td>
-                                <td className="px-3.5 py-2 text-slate-600 whitespace-nowrap">{item.typeSplit}</td>
-                                <td className="px-3.5 py-2 whitespace-nowrap"><EntityBadge value={item.entitas} /></td>
-                                <td className="px-3.5 py-2 text-right font-semibold tabular-nums">{item.total}</td>
-                              </>
-                            )}
-                          />
+              <section className="xl:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4 items-start min-w-0">
+                {[0, 1].map((col) => (
+                  <div key={col} className="space-y-4 min-w-0">
+                    {dash.slots.filter((_, i) => i % 2 === col).map((slot) => (
+                      <div key={slot.title} className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden min-w-0">
+                        <div className={`px-4 py-2.5 border-b flex items-center justify-between ${slot.head}`}>
+                          <span className="font-bold text-sm sm:text-base">{slot.title}</span>
+                          <span className="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full bg-white/80 text-slate-800 border border-black/10">{slot.total}</span>
                         </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
+                        <GroupedTable
+                          headers={['Supervisor', 'Type Unit', 'Entitas', 'Total']}
+                          groups={slot.groups}
+                          span={3}
+                          totalLabel={`TOTAL ${slot.title.toUpperCase()}`}
+                          totalValue={slot.total}
+                          renderRow={(item, i) => (
+                            <>
+                              <td className="px-3.5 py-2 font-medium text-slate-800 whitespace-nowrap">{i === 0 ? item.spv : ''}</td>
+                              <td className="px-3.5 py-2 text-slate-600 whitespace-nowrap">{item.typeSplit}</td>
+                              <td className="px-3.5 py-2 whitespace-nowrap"><EntityBadge value={item.entitas} /></td>
+                              <td className="px-3.5 py-2 text-right font-semibold tabular-nums">{item.total}</td>
+                            </>
+                          )}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ))}
               </section>
             </div>
           </>
@@ -1035,7 +996,7 @@ export default function App() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari apapun di tabel (Entitas, Nopol, Driver, Supervisor, Type Unit, Activity, Duration, Location)..."
+                placeholder="Cari di tabel..."
                 className="flex-1 min-w-[240px] border border-slate-300 rounded-lg px-3.5 py-2 text-sm sm:text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/40"
               />
               <button
@@ -1081,7 +1042,7 @@ export default function App() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {trackerRows.length === 0 ? (
-                      <tr><td colSpan="9" className="px-4 py-8 text-center text-slate-400">Tidak ada unit yang cocok.</td></tr>
+                      <tr><td colSpan="9" className="px-4 py-8 text-center text-slate-400">-</td></tr>
                     ) : (
                       trackerRows.map((r, i) => (
                         <tr key={i} className={r.isNoDriver ? 'bg-red-50/70 hover:bg-red-100/70' : 'bg-white hover:bg-sky-50/60'}>
@@ -1106,28 +1067,22 @@ export default function App() {
 
         {tab === 'dashboard-gp' && (
           <div className="space-y-5">
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-end gap-3">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Bulan</label>
-                  <select
-                    value={gpMonth}
-                    onChange={(e) => setGpMonth(e.target.value)}
-                    className="border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium bg-white text-slate-800"
-                  >
-                    {(availableMonths.length ? availableMonths : MONTHS).map((m) => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">EHK</span>
-                  <span className="text-sm sm:text-base font-bold text-slate-900 tabular-nums">{dashEhk.ehk} of {dashEhk.totalDays}</span>
-                  <span className="text-xs text-slate-500">({dashEhk.mode})</span>
-                </div>
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Bulan</label>
+                <select
+                  value={gpMonth}
+                  onChange={(e) => setGpMonth(e.target.value)}
+                  className="border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium bg-white text-slate-800"
+                >
+                  {(availableMonths.length ? availableMonths : MONTHS).map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
               </div>
-              <div className="text-xs sm:text-sm text-slate-500">
-                GP Forecast = (GP MTD / {dashEhk.ehk}) × {dashEhk.totalDays} • Avg = GP Forecast / Unit • % = GP Forecast / Target
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">EHK</span>
+                <span className="text-sm sm:text-base font-bold text-slate-900 tabular-nums">{dashEhk.ehk} of {dashEhk.totalDays}</span>
               </div>
             </div>
 
@@ -1142,10 +1097,10 @@ export default function App() {
         {tab === 'unit-gp' && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-              <StatCard label="Total Target" value={fmtNum(gpSummary.totalTarget)} sub={`${gpFiltered.length} baris terpilih`} accent="text-slate-900" />
-              <StatCard label="Total GP Forecast" value={fmtNum(gpSummary.totalGpForecast)} sub="Akumulasi (GP MTD / EHK) × Hari" accent="text-teal-800" />
-              <StatCard label="Persentase" value={fmtPct(gpSummary.persentase, 0)} sub="Total GP Forecast / Total Target" accent={gpSummary.persentase >= 100 ? 'text-emerald-700' : 'text-amber-700'} />
-              <StatCard label="Jumlah Unit" value={fmtNum(gpSummary.jumlahUnit)} sub="Unit ter-filter" accent="text-slate-800" />
+              <StatCard label="Total Target" value={fmtNum(gpSummary.totalTarget)} accent="text-slate-900" />
+              <StatCard label="Total GP Forecast" value={fmtNum(gpSummary.totalGpForecast)} accent="text-teal-800" />
+              <StatCard label="Persentase" value={fmtPct(gpSummary.persentase, 0)} accent={gpSummary.persentase >= 100 ? 'text-emerald-700' : 'text-amber-700'} />
+              <StatCard label="Jumlah Unit" value={fmtNum(gpSummary.jumlahUnit)} accent="text-slate-800" />
             </div>
 
             <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
@@ -1183,7 +1138,7 @@ export default function App() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {gpFiltered.length === 0 ? (
-                      <tr><td colSpan="12" className="px-4 py-8 text-center text-slate-400">Tidak ada data GP yang cocok.</td></tr>
+                      <tr><td colSpan="12" className="px-4 py-8 text-center text-slate-400">-</td></tr>
                     ) : (
                       gpFiltered.map((r, i) => (
                         <tr key={i} className="bg-white hover:bg-sky-50/60">
