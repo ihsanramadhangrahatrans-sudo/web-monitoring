@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbxtSIenjONcRnIqrmIN_Pm9Pxsc7H6lUVkhp7rkUk_st8uBupkjvwsn3KqihrRuzzoI/exec';
+const STORAGE_KEY = 'WEBAPP_MONITORING_CACHE_V2';
 
 const SPV_ORDER = [
   'MUHAMMAD RIZKY',
@@ -27,6 +28,22 @@ const PCT_BUCKETS = ['<100%', '>=100%'];
 const fmtNum = (n) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(n) || 0);
 const fmtPct = (pct, dec = 2) =>
   `${(Number(pct) || 0).toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec })}%`;
+
+function readLocalCache() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.records) && Array.isArray(parsed.gpRecords)) return parsed;
+  } catch (_) {}
+  return null;
+}
+
+function writeLocalCache(payload) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {}
+}
 
 function byOrder(orderList) {
   const map = new Map((orderList || []).map((v, i) => [String(v).trim().toLowerCase(), i]));
@@ -439,8 +456,9 @@ const NAV = [
 ];
 
 export default function App() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const initialCache = useMemo(() => readLocalCache(), []);
+  const [data, setData] = useState(initialCache);
+  const [loading, setLoading] = useState(!initialCache);
   const [error, setError] = useState('');
   const [navOpen, setNavOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -453,6 +471,9 @@ export default function App() {
   const [gFilters, setGFilters] = useState(INIT_GP);
   const [gpMonth, setGpMonth] = useState('Desember');
 
+  const dataRef = useRef(initialCache);
+  dataRef.current = data;
+
   const fetchAll = useCallback(async (bypassCache = false) => {
     setLoading(true);
     setError('');
@@ -461,13 +482,30 @@ export default function App() {
       const res = await fetch(`${API_URL}${sep}dataset=all${bypassCache ? '&nocache=1' : ''}`);
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Gagal memuat data');
-      setData({
+
+      const cur = dataRef.current;
+      const nextUnitSig = json.unitSig || '';
+      const nextGpSig = json.gpSig || '';
+
+      const sameUnit = Boolean(cur && nextUnitSig && cur.unitSig === nextUnitSig && cur.serverTime === (json.serverTime || '-'));
+      const sameGp = Boolean(cur && nextGpSig && cur.gpSig === nextGpSig);
+
+      if (sameUnit && sameGp && !bypassCache) {
+        return;
+      }
+
+      const nextPayload = {
         serverTime: json.serverTime || '-',
         captionTimestamp: json.captionTimestamp || json.serverTime || '',
-        records: json.records || [],
-        gpRecords: json.gpRecords || [],
-        orders: json.orders || {},
-      });
+        unitSig: nextUnitSig,
+        gpSig: nextGpSig,
+        records: sameUnit ? cur.records : (json.records || []),
+        gpRecords: sameGp ? cur.gpRecords : (json.gpRecords || []),
+        orders: json.orders || cur?.orders || {},
+      };
+
+      setData(nextPayload);
+      writeLocalCache(nextPayload);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -819,7 +857,7 @@ export default function App() {
 
         <div className="mt-6 pt-4 border-t border-teal-800/70 space-y-2.5">
           <div className="text-xs text-teal-300">
-            <div>Server Time</div>
+            <div></div>
             <div className="text-white text-sm font-semibold mt-0.5">{serverTime}</div>
           </div>
           <button onClick={handleRefresh} className="w-full text-center text-xs sm:text-sm px-3 py-2 rounded-lg bg-teal-800 hover:bg-teal-700 text-white font-medium cursor-pointer">
@@ -833,7 +871,7 @@ export default function App() {
           <div>
             <h1 className="text-2xl sm:text-[26px] font-bold text-slate-900">{title}</h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Server Time: <strong className="text-slate-700">{serverTime}</strong>
+              <strong className="text-slate-700">{serverTime}</strong>
               {tab === 'tracker-unit' && <span className="ml-2">• {trackerRows.length} / {records.length} unit</span>}
               {tab === 'unit-gp' && <span className="ml-2">• {gpFiltered.length} / {gpRecords.length} baris</span>}
               {tab === 'dashboard-gp' && <span className="ml-2">• {dashEhk.monthName} (EHK {dashEhk.ehk}/{dashEhk.totalDays})</span>}
