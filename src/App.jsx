@@ -819,7 +819,7 @@ export default function App() {
 
         <div className="mt-6 pt-4 border-t border-teal-800/70 space-y-2.5">
           <div className="text-xs text-teal-300">
-            <div>Server Time (S4)</div>
+            <div>Server Time</div>
             <div className="text-white text-sm font-semibold mt-0.5">{serverTime}</div>
           </div>
           <button onClick={handleRefresh} className="w-full text-center text-xs sm:text-sm px-3 py-2 rounded-lg bg-teal-800 hover:bg-teal-700 text-white font-medium cursor-pointer">
@@ -833,7 +833,7 @@ export default function App() {
           <div>
             <h1 className="text-2xl sm:text-[26px] font-bold text-slate-900">{title}</h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Server Time (S4): <strong className="text-slate-700">{serverTime}</strong>
+              Server Time: <strong className="text-slate-700">{serverTime}</strong>
               {tab === 'tracker-unit' && <span className="ml-2">• {trackerRows.length} / {records.length} unit</span>}
               {tab === 'unit-gp' && <span className="ml-2">• {gpFiltered.length} / {gpRecords.length} baris</span>}
               {tab === 'dashboard-gp' && <span className="ml-2">• {dashEhk.monthName} (EHK {dashEhk.ehk}/{dashEhk.totalDays})</span>}
